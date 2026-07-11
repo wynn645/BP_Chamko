@@ -1,0 +1,707 @@
+:root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --good: #3fb950;
+    --warn: #d29922;
+    --danger: #f85149;
+    --radius: 6px;
+    --font-mono: "JetBrains Mono", "Fira Mono", monospace;
+    --font-sans: "Inter", system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Hlavička */
+header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--text);
+}
+
+.badge {
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: .06em;
+}
+
+/* Hlavný layout - sidebar + obsah */
+.app {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    grid-template-rows: auto 1fr;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Upload panel */
+.upload-strip {
+    grid-column: 1 / -1;
+    padding: 12px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.upload-zone {
+    flex: 1;
+    max-width: 480px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    cursor: pointer;
+    color: var(--muted);
+    text-align: center;
+    transition: border-color .15s, color .15s;
+    font-size: 13px;
+}
+
+.upload-zone:hover,
+.upload-zone.drag {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.upload-zone input {
+    display: none;
+}
+
+.btn {
+    padding: 7px 16px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity .15s;
+}
+
+.btn:hover {
+    opacity: .85;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+.btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+#upload-status {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+}
+
+#upload-status.ok {
+    color: var(--good);
+}
+
+#upload-status.err {
+    color: var(--danger);
+}
+
+/* Sidebar */
+.sidebar {
+    padding: 16px;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-body {
+    padding: 12px;
+}
+
+/* Súhrnné štatistiky */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.stat {
+    background: var(--bg);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    min-width: 0;
+}
+
+.stat-val {
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stat-val.warn { color: var(--warn); }
+.stat-val.danger { color: var(--danger); }
+.stat-val.good { color: var(--good); }
+
+.stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+/* Filtre */
+.filter-group {
+    margin-bottom: 12px;
+}
+
+.filter-group:last-child {
+    margin-bottom: 0;
+}
+
+.filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.range-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.range-row span {
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+
+input[type="number"],
+input[type="date"],
+select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 5px 6px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+}
+
+input[type="number"] {
+    width: calc(50% - 8px);
+    min-width: 0;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+/* Záložky (Scatter / Histogram / Zoznam) */
+.tabs {
+    display: flex;
+    gap: 2px;
+    padding: 10px 16px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.tab {
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: var(--radius) var(--radius) 0 0;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    transition: color .15s;
+}
+
+.tab.active {
+    color: var(--text);
+    background: var(--bg);
+    border-color: var(--border);
+}
+
+/* Hlavná plocha s grafom */
+.main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.chart-controls {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ctrl-group label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.ctrl-group select {
+    width: auto;
+    font-size: 12px;
+}
+
+#chart {
+    flex: 1;
+    min-height: 0;
+}
+
+/* Detail drawer */
+#job-detail {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 340px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    transform: translateX(100%);
+    transition: transform .2s ease;
+    z-index: 100;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+#job-detail.open {
+    transform: translateX(0);
+}
+
+#job-detail h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: var(--font-mono);
+}
+
+#close-detail {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.detail-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-tab {
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s;
+}
+
+.detail-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+.detail-tab:hover {
+    color: var(--text);
+}
+
+.detail-panel {
+    display: none;
+}
+
+.detail-panel.active {
+    display: block;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.detail-key {
+    color: var(--muted);
+}
+
+.detail-val {
+    color: var(--text);
+    font-family: var(--font-mono);
+    text-align: right;
+    max-width: 180px;
+    word-break: break-all;
+}
+
+/* Tabuľka krokov jobu */
+.steps-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-family: var(--font-mono);
+}
+
+.steps-table th {
+    text-align: left;
+    padding: 5px 6px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: .05em;
+    white-space: nowrap;
+}
+
+.steps-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.steps-table tr:hover td {
+    background: var(--border);
+}
+
+/* Loading overlay */
+#loading {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13,17,23,.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    letter-spacing: .08em;
+}
+
+#loading.show {
+    display: flex;
+}
+
+/* Dropdown pre výber používateľov */
+.ms-wrap {
+    position: relative;
+}
+
+.ms-trigger {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 5px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+}
+
+.ms-trigger:hover {
+    border-color: var(--accent);
+}
+
+.ms-trigger .arrow {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.ms-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    z-index: 50;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    max-height: 240px;
+    overflow: hidden;
+    flex-direction: column;
+}
+
+.ms-dropdown.open {
+    display: flex;
+}
+
+.ms-search {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ms-search input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 4px 8px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+}
+
+.ms-search input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.ms-actions {
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+}
+
+.ms-actions button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.ms-actions button:hover {
+    text-decoration: underline;
+}
+
+.ms-list {
+    overflow-y: auto;
+    flex: 1;
+}
+
+.ms-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: var(--font-mono);
+}
+
+.ms-item:hover {
+    background: var(--border);
+}
+
+.ms-item input[type="checkbox"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.ms-item.hidden {
+    display: none;
+}
+
+/* Checkboxy pre partície */
+.cb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cb-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+}
+
+.cb-item input[type="checkbox"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.cb-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.cb-actions button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.cb-actions button:hover {
+    text-decoration: underline;
+}
+
+/* Tabuľka zoznamu úloh */
+.jobs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--font-mono);
+}
+
+.jobs-table th {
+    text-align: left;
+    padding: 7px 10px;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: .06em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+}
+
+.jobs-table th:hover {
+    color: var(--text);
+}
+
+.jobs-table th .sort-icon {
+    margin-left: 4px;
+    opacity: .4;
+}
+
+.jobs-table th.sorted .sort-icon {
+    opacity: 1;
+    color: var(--accent);
+}
+
+.jobs-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.jobs-table tr:hover td {
+    background: var(--border);
+    cursor: pointer;
+}
+
+.jobs-table td.eff-good { color: var(--good); }
+.jobs-table td.eff-warn { color: var(--warn); }
+.jobs-table td.eff-danger { color: var(--danger); }
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>HPC Efficiency Dashboard</title>
+    <link rel="stylesheet" href="./style.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>HPC Efficiency Dashboard</h1>
+  <span class="badge">SLURM</span>
+</header>
+
+<div class="app">
+
+  <!-- Upload strip -->
+  <div class="upload-strip">
+    <label class="upload-zone" id="upload-zone">
+      <input type="file" id="file-input" accept=".csv"/>
+      Presuňte CSV sem alebo <strong>kliknite pre výber</strong>
+    </label>
+    <button class="btn btn-primary" id="upload-btn" disabled>Nahrať a spracovať</button>
+    <button class="btn btn-ghost" id="apply-btn" disabled>Použiť filtre</button>
+    <span id="upload-status">Žiadny súbor nevybraný</span>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <!-- Summary -->
+    <div class="panel">
+      <div class="panel-header">Súhrn</div>
+      <div class="panel-body">
+        <div class="stats-grid">
+          <div class="stat">
+            <div class="stat-val" id="s-jobs">—</div>
+            <div class="stat-label">Úlohy</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="s-alloc">—</div>
+            <div class="stat-label">Alokované jad.h</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val warn" id="s-unused">—</div>
+            <div class="stat-label">Nevyužité jad.h</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val warn" id="s-unused-pct">—</div>
+            <div class="stat-label">% nevyužitých</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="s-cpu-eff">—</div>
+            <div class="stat-label">Ø CPU efektivita</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="s-mem-eff">—</div>
+            <div class="stat-label">Ø Pam. efektivita</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="panel">
+      <div class="panel-header">Filtre</div>
+      <div class="panel-body">
+
+        <div class="filter-group">
+          <span class="filter-label">Dátumový rozsah</span>
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <input type="date" id="f-start"/>
+            <input type="date" id="f-end"/>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Používatelia</span>
+          <div class="ms-wrap" id="users-wrap">
+            <button type="button" class="ms-trigger" id="users-trigger">
+              <span id="users-label">Všetci</span>
+              <span class="arrow">▾</span>
+            </button>
+            <div class="ms-dropdown" id="users-dropdown">
+              <div class="ms-search">
+                <input type="text" id="users-search" placeholder="Hľadať používateľa…"/>
+              </div>
+              <div class="ms-actions">
+                <button type="button" id="users-all">Vybrať všetkých</button>
+                <button type="button" id="users-none">Zrušiť výber</button>
+              </div>
+              <div class="ms-list" id="users-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Partície</span>
+          <div class="cb-actions">
+            <button type="button" id="parts-all">Všetky</button>
+            <button type="button" id="parts-none">Žiadna</button>
+          </div>
+          <div class="cb-list" id="parts-list"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">CPU efektivita (%)</span>
+          <div class="range-row">
+            <input type="number" id="f-cpu-min" value="0" min="0" max="100"/>
+            <span>–</span>
+            <input type="number" id="f-cpu-max" value="100" min="0" max="100"/>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Pamäťová efektivita (%)</span>
+          <div class="range-row">
+            <input type="number" id="f-mem-min" value="0" min="0" max="100"/>
+            <span>–</span>
+            <input type="number" id="f-mem-max" value="100" min="0" max="100"/>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Elapsed_Hours</span>
+          <div class="range-row">
+            <input type="number" id="f-el-min" value="0"/>
+            <span>–</span>
+            <input type="number" id="f-el-max" value="100000"/>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Unused_Core_Hours</span>
+          <div class="range-row">
+            <input type="number" id="f-un-min" value="0"/>
+            <span>–</span>
+            <input type="number" id="f-un-max" value="100000"/>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">CPUTime_Hours</span>
+          <div class="range-row">
+            <input type="number" id="f-ct-min" value="0"/>
+            <span>–</span>
+            <input type="number" id="f-ct-max" value="100000"/>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">AllocMem_GB</span>
+          <div class="range-row">
+            <input type="number" id="f-am-min" value="0"/>
+            <span>–</span>
+            <input type="number" id="f-am-max" value="100000"/>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">MaxMem_GB</span>
+          <div class="range-row">
+            <input type="number" id="f-mm-min" value="0"/>
+            <span>–</span>
+            <input type="number" id="f-mm-max" value="100000"/>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="tabs">
+      <button class="tab active" data-tab="scatter">Scatter</button>
+      <button class="tab" data-tab="histogram">Histogram</button>
+      <button class="tab" data-tab="table">Zoznam úloh</button>
+    </div>
+
+    <!-- Slider for job limit (shown for scatter + table) -->
+    <div id="limit-bar" style="display:flex; align-items:center; gap:10px; padding:8px 16px; background:var(--surface); border-bottom:1px solid var(--border); font-size:12px;">
+      <label style="color:var(--muted); white-space:nowrap;">Max. úloh:</label>
+      <input type="range" id="job-limit-slider" min="1000" max="500000" step="1000" value="100000"
+        style="flex:1; accent-color:var(--accent); cursor:pointer;"/>
+      <span id="job-limit-val" style="color:var(--text); font-family:var(--font-mono); min-width:52px; text-align:right;">100 000</span>
+    </div>
+
+    <!-- Scatter controls -->
+    <div class="chart-controls" id="ctrl-scatter">
+      <div class="ctrl-group">
+        <label>Os X</label>
+        <select id="sc-x">
+          <option value="CPU_Efficiency">CPU_Efficiency</option>
+          <option value="Memory_Efficiency">Memory_Efficiency</option>
+          <option value="Elapsed_Hours">Elapsed_Hours</option>
+          <option value="Unused_Core_Hours">Unused_Core_Hours</option>
+          <option value="CPUTime_Hours">CPUTime_Hours</option>
+          <option value="AllocMem_GB">AllocMem_GB</option>
+          <option value="MaxMem_GB">MaxMem_GB</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Os Y</label>
+        <select id="sc-y">
+          <option value="Memory_Efficiency">Memory_Efficiency</option>
+          <option value="CPU_Efficiency">CPU_Efficiency</option>
+          <option value="Elapsed_Hours">Elapsed_Hours</option>
+          <option value="Unused_Core_Hours">Unused_Core_Hours</option>
+          <option value="CPUTime_Hours">CPUTime_Hours</option>
+          <option value="AllocMem_GB">AllocMem_GB</option>
+          <option value="MaxMem_GB">MaxMem_GB</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Farba / veľkosť</label>
+        <select id="sc-color">
+          <option value="Unused_Core_Hours">Unused_Core_Hours</option>
+          <option value="CPU_Efficiency">CPU_Efficiency</option>
+          <option value="Memory_Efficiency">Memory_Efficiency</option>
+          <option value="CPUTime_Hours">CPUTime_Hours</option>
+          <option value="Elapsed_Hours">Elapsed_Hours</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Otočiť farby</label>
+        <input type="checkbox" id="sc-reverse" style="accent-color:var(--accent); cursor:pointer; width:16px; height:16px;"/>
+      </div>
+      <div class="ctrl-group">
+        <label>Veľkosť bodov</label>
+        <input type="range" id="sc-size" min="2" max="20" value="6"
+          style="width:80px; accent-color:var(--accent); cursor:pointer;"/>
+        <span id="sc-size-val" style="font-family:var(--font-mono); font-size:12px; color:var(--muted); min-width:20px;">6</span>
+      </div>
+    </div>
+
+    <!-- Histogram controls -->
+    <div class="chart-controls" id="ctrl-hist" style="display:none">
+      <div class="ctrl-group">
+        <label>Zoskupiť podľa</label>
+        <select id="h-group">
+          <option value="date">Dátum</option>
+          <option value="user">Používateľ</option>
+          <option value="partition">Partícia</option>
+        </select>
+      </div>
+      <div class="ctrl-group" id="h-bin-group">
+        <label>Rozlíšenie</label>
+        <select id="h-bin">
+          <option value="D">Deň</option>
+          <option value="W" selected>Týždeň</option>
+          <option value="M">Mesiac</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Metrika</label>
+        <select id="h-metric">
+          <option value="count">Počet úloh</option>
+          <option value="CPUTime_Hours">Σ CPUTime_Hours</option>
+          <option value="Unused_Core_Hours">Σ Unused_Core_Hours</option>
+          <option value="Elapsed_Hours">Σ Elapsed_Hours</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="chart"></div>
+
+    <!-- Table panel -->
+    <div id="table-panel" style="display:none; flex:1; overflow:auto; padding:0 16px 16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0 8px; font-size:12px; color:var(--muted);">
+        <span id="table-info">—</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-ghost" id="page-prev" style="padding:4px 10px;">‹ Predch.</button>
+          <span id="page-info" style="line-height:28px; font-family:var(--font-mono);"></span>
+          <button class="btn btn-ghost" id="page-next" style="padding:4px 10px;">Ďalšia ›</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="jobs-table" id="jobs-table">
+          <thead id="jobs-thead"></thead>
+          <tbody id="jobs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Job detail drawer -->
+<div id="job-detail">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <h3 id="detail-jobid">Job Detail</h3>
+    <button id="close-detail">✕</button>
+  </div>
+
+  <!-- Detail tabs -->
+  <div class="detail-tabs">
+    <button class="detail-tab active" data-dtab="overview">Prehľad</button>
+    <button class="detail-tab" data-dtab="resources">Zdroje</button>
+    <button class="detail-tab" data-dtab="steps">Kroky</button>
+  </div>
+
+  <!-- Tab: Prehľad -->
+  <div class="detail-panel active" id="dtab-overview">
+    <div id="detail-overview-rows"></div>
+  </div>
+
+  <!-- Tab: Zdroje -->
+  <div class="detail-panel" id="dtab-resources">
+    <div id="detail-resources-rows"></div>
+  </div>
+
+  <!-- Tab: Kroky -->
+  <div class="detail-panel" id="dtab-steps">
+    <div id="steps-loading" style="color:var(--muted);font-size:12px;padding:8px 0;">Načítavam kroky…</div>    <div id="steps-table-wrap" style="display:none; overflow-x:auto;"></div>
+  </div>
+</div>
+
+<!-- Načítavanie -->
+<div id="loading">Spracovávam dáta…</div>
+
+<script src="./app.js"></script>
+
+</body>
+</html>
