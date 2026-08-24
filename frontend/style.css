@@ -1,13 +1,13 @@
 :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --border: #30363d;
-    --accent: #58a6ff;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --good: #3fb950;
-    --warn: #d29922;
-    --danger: #f85149;
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --border: #d0d7de;
+    --accent: #0969da;
+    --text: #1f2328;
+    --muted: #656d76;
+    --good: #1a7f37;
+    --warn: #9a6700;
+    --danger: #d1242f;
     --radius: 6px;
     --font-mono: "JetBrains Mono", "Fira Mono", monospace;
     --font-sans: "Inter", system-ui, sans-serif;
@@ -464,7 +464,7 @@ select:focus {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(13,17,23,.7);
+    background: rgba(246,248,250,.85);
     z-index: 200;
     align-items: center;
     justify-content: center;

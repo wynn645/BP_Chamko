@@ -307,7 +307,7 @@ function renderScatter(jobs) {
             showscale: true,
             colorbar: {
                 title: { text: colorCol, side: "right" },
-                tickfont: { color: "#8b949e", size: 11 }
+                tickfont: { color: "#656d76", size: 11 }
             },
             size: markerSize,
             opacity: 0.75,
@@ -365,7 +365,7 @@ async function renderHistogram() {
         type: "bar",
         x: labels,
         y: values,
-        marker: { color: "#58a6ff", opacity: 0.8 },
+        marker: { color: "#0969da", opacity: 0.8 },
         hovertemplate: "<b>%{x}</b><br>" + metricLabel + ": %{y:,.2f}<extra></extra>",
     };
 
@@ -376,21 +376,21 @@ async function renderHistogram() {
 // Spoločné nastavenia layoutu pre Plotly
 function plotLayout(title, xtitle, ytitle) {
     return {
-        title: { text: title, font: { color: "#e6edf3", size: 14 }, x: 0.04 },
-        paper_bgcolor: "#161b22",
-        plot_bgcolor: "#0d1117",
-        font: { color: "#e6edf3", family: "Inter, system-ui, sans-serif" },
+        title: { text: title, font: { color: "#1f2328", size: 14 }, x: 0.04 },
+        paper_bgcolor: "#ffffff",
+        plot_bgcolor: "#f6f8fa",
+        font: { color: "#1f2328", family: "Inter, system-ui, sans-serif" },
         xaxis: {
-            title: { text: xtitle, font: { color: "#8b949e" } },
-            gridcolor: "#30363d",
-            zerolinecolor: "#30363d",
-            tickfont: { color: "#8b949e" }
+            title: { text: xtitle, font: { color: "#656d76" } },
+            gridcolor: "#d0d7de",
+            zerolinecolor: "#d0d7de",
+            tickfont: { color: "#656d76" }
         },
         yaxis: {
-            title: { text: ytitle, font: { color: "#8b949e" } },
-            gridcolor: "#30363d",
-            zerolinecolor: "#30363d",
-            tickfont: { color: "#8b949e" }
+            title: { text: ytitle, font: { color: "#656d76" } },
+            gridcolor: "#d0d7de",
+            zerolinecolor: "#d0d7de",
+            tickfont: { color: "#656d76" }
         },
         margin: { l: 56, r: 24, t: 48, b: 56 },
     };
